@@ -31,8 +31,8 @@ records with the account after a change is merged.
 
 `polyplus-replay serve` answers every request with the first answer recorded for it. The game needs:
 - `-Dpolyplus.apiUrl=http://127.0.0.1:47900`;
-- the environment variables `POLYPLUS_TOKEN` (anything) and `POLYPLUS_TOKEN_PROFILE` (its player's UUID), through which
-  the OneClient launcher hands PolyPlus its sign-in. So nothing asks Mojang, and an offline player will do.
+- the game arguments `--proxyHost 127.0.0.1 --proxyPort 1`, Minecraft's own setting for its calls to Mojang, with a port
+  nothing listens on. PolyPlus signs in without Mojang when Mojang can't be reached, so an offline player will do.
 
 `--unanswered FILE` lists what had no answer (a 404), and `--changes FILE` what would have changed the account: equips,
 emotes and colors, which the patch answers itself. The patch's CI fails when one gets here.

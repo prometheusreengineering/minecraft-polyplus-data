@@ -11,8 +11,9 @@ are its `recording.py`: change them there.
   holds the account's id or a token.
 - **What was read from PolyPlus** (open source, https://github.com/Polyfrost/PolyPlus; verify again when it changes):
   - `polyplus.apiUrl` moves REST and the websocket (`/websocket`) together, to plain HTTP too.
-  - `PolyAuthorization.launcherHandoff` takes `POLYPLUS_TOKEN` for the player in `POLYPLUS_TOKEN_PROFILE` and swaps it
-    through `POST /account/refresh`, without Mojang's session join.
+  - `PolyAuthorization` joins a Mojang session before `POST /account/login`. If Mojang refuses it, it gives up; if Mojang
+    can't be reached, it only logs that and signs in anyway. A token handed over by the launcher (`POLYPLUS_TOKEN`) isn't
+    enough: `PolyPlusClient.refresh`, which PolyPlus's settings run as it starts, forgets it.
   - The websocket opens with `GetActiveCosmetics` for the player alone, which is how `Sanitizer` knows whose session it is.
 - **Recording format:** `RecordingWriter`. `Bodies`, `Recording`, `RecordingWriter`, `RecordHandler` and `Upstream` match
   minecraft-dawn-data's: a fix in one belongs in both.
