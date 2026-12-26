@@ -1,0 +1,119 @@
+name: Record
+
+# Every 6 hours (GitHub may run it less often): one game with plain PolyPlus signs in with the test account, and
+# polyplus-replay records what PolyPlus's server sends it. The recording is then cut down to what can be published
+# (polyplus-replay sanitize, which also refuses one the replay couldn't use) and goes, with polyplus-replay, to the
+# snapshot branch, which the PolyPlus patch's CI replays.
+#
+# Only main runs here: no pull_request trigger, and the token's environment (verity-account, deployment branches:
+# main) refuses any other ref. So the only code that ever runs next to the token is code already merged here. The raw
+# recording stays on the runner: it's neither uploaded nor printed.
+
+on:
+  schedule:
+    - cron: "11 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # The patches' list (minecraft-essential's verity.yml): nothing the build or the recording reads.
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - "**/.gitignore"
+      - .github/ISSUE_TEMPLATE/**
+      - .idea/**
+      - .run/**
+      - flake.nix
+      - flake.lock
+      - .envrc
+
+permissions:
+  contents: read
+
+# One at a time; a queued run waits instead of cancelling the one that's signed in.
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record
+    runs-on: ubuntu-latest
+    environment: verity-account
+    timeout-minutes: 40
+    # Pushes the snapshot branch, and new cosmetics to main.
+    permissions:
+      contents: write
+    steps:
+      # No credentials in .git/config: the game runs in this workspace. The push below passes the token itself.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - uses: prometheusreengineering/.github/ci@feat/recordings
+      - name: Build and unit test
+        run: mvn -B package
+      - name: Start the recorder
+        run: |
+          mkdir -p record
+          cp target/polyplus-replay.jar record/
+          python3 -I "$PROMETHEUS_CI/recording.py" start record --jar polyplus-replay.jar --ready 47900 -- \
+            record --out recording.jsonl
+      - name: Record
+        uses: prometheusreengineering/verity@v2
+        env:
+          VERITY_MSA_REFRESH_TOKEN: ${{ secrets.VERITY_MSA_REFRESH_TOKEN }}
+        with:
+          profile: verity-record.json
+          report-dir: record-report
+      - name: Stop the recorder
+        if: always()
+        run: python3 -I "$PROMETHEUS_CI/recording.py" finish record --unanswered record/unanswered.txt
+      - name: Sanitize
+        run: java -jar target/polyplus-replay.jar sanitize
+      - name: Publish the snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          dir="$(mktemp -d)"
+          cp published.jsonl target/polyplus-replay.jar "$dir"/
+          jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg run "$RUN_URL" --arg commit "$(git rev-parse HEAD)" \
+            --argjson version "$(head -1 published.jsonl | jq .version)" \
+            '{recordedAt: $at, version: $version, run: $run, dataCommit: $commit}' > "$dir/manifest.json"
+          cat "$dir/manifest.json"
+          python3 -I "$PROMETHEUS_CI/recording.py" publish "$dir"
+      # PolyPlus's catalog as it is now, added to every cosmetic it has ever listed: the patch gets them from here.
+      - name: Remember the catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -I scripts/catalog.py published.jsonl cosmetics.json catalog.json
+          python3 -I "$PROMETHEUS_CI/recording.py" remember catalog.json cosmetics.json
+
+  # A failed recording is otherwise easy to miss: the patch's CI keeps replaying the last good snapshot. So a second
+  # failure in a row opens an issue (one at a time), and the next success closes it. Runs without the account's
+  # environment, so it never sees the token.
+  alert:
+    name: Alert
+    needs: record
+    if: ${{ always() && (needs.record.result == 'failure' || needs.record.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read # the previous run's result
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prometheusreengineering/.github/ci@feat/recordings
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.record.result }}
+        run: python3 -I "$PROMETHEUS_CI/recording.py" alert --result "$RESULT" --body .github/recording-failed.md

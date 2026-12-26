@@ -1,0 +1,20 @@
+{
+  "name": "polyplus-data-record",
+  "description": "Plain PolyPlus (no Prometheus patch) signed in with the test account, with polyplus.apiUrl, PolyPlus's own override, sending it to polyplus-replay record on 127.0.0.1:47900, which passes everything on to the real server and records it. PolyPlus signs in with the Minecraft session itself. polyplus/privacy.json accepts its terms, which nobody can click in a headless game. Nothing in the game reports to Verity, so the run passes after smokeSec.",
+  "targets": [
+    { "minecraft": "1.21.11", "loader": "fabric" }
+  ],
+  "mods": [
+    { "modrinth": "polyplus" }
+  ],
+  "files": [
+    { "from": "polyplus", "to": "polyplus" }
+  ],
+  "account": { "type": "msa" },
+  "jvm": {
+    "memoryMb": 3072,
+    "args": ["-Dpolyplus.apiUrl=http://127.0.0.1:47900"]
+  },
+  "display": { "mode": "headless" },
+  "test": { "startupTimeoutSec": 900, "timeoutSec": 1200, "smokeSec": 90 }
+}
