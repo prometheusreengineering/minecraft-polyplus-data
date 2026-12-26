@@ -10,6 +10,8 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 
 ## Code Contributions
 
+### Building and testing
+
 `mvn -B package` (Java 25) builds and tests `polyplus-replay`: the recorder, the publishing filter and the replay, in
 one jar. `SessionTest` takes a made-up session with everything a real one can leak through all three.
 

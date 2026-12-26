@@ -1,6 +1,6 @@
 # minecraft-polyplus-data
 
-Test data for [Prometheus' PolyPlus patch](https://github.com/prometheusreengineering/minecraft-polyplus), kept up to
+Data for [Prometheus' PolyPlus patch](https://github.com/prometheusreengineering/minecraft-polyplus), kept up to
 date by a job that runs several times a day.
 
 [![Record](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-polyplus-data/record.yml?branch=main&style=for-the-badge&label=Record)](https://github.com/prometheusreengineering/minecraft-polyplus-data/actions/workflows/record.yml)
@@ -51,6 +51,16 @@ which is limited to deployment branch `main`, so the only code that runs next to
 - `record.yml` has no `pull_request` trigger, and the token reaches only its Verity step.
 
 The raw recording never leaves the runner.
+
+## Locally
+
+```bash
+mvn -B package
+java -jar verity-cli.jar account login                   # once, with the account to record with
+VERITY_CLI=/path/to/verity-cli.jar scripts/record.sh     # records published.jsonl
+```
+
+The raw `recording.jsonl` it leaves holds the account's session: never commit or share it. [CONTRIBUTING.md](CONTRIBUTING.md#replaying) explains how to play a recording back.
 
 ## Disclaimer
 
