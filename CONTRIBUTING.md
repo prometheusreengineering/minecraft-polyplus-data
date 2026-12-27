@@ -3,7 +3,7 @@
 Want help contributing? Join the [Discord](https://discord.gg/BFDWmPfmXg)!
 
 This repository records the test account's PolyPlus session and serves it to the
-[PolyPlus patch](https://github.com/prometheusreengineering/minecraft-polyplus)'s CI. Problems with the patch itself go
+[PolyPlus patch](https://github.com/prometheusreengineering/polyplus)'s CI. Problems with the patch itself go
 to its repository.
 
 Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) in your pull request titles.

@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    # The patches' list (minecraft-essential's verity.yml): nothing the build or the recording reads.
+    # The patches' list (essential's verity.yml): nothing the build or the recording reads.
     paths-ignore:
       - "**.md"
       - LICENSE

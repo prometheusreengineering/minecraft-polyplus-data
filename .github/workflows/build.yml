@@ -6,7 +6,7 @@ name: Build
 on:
   push:
     branches: [main]
-    # The patches' list (minecraft-essential's verity.yml).
+    # The patches' list (essential's verity.yml).
     paths-ignore: &unaffected
       # Nothing the build or the game run reads: docs, git and GitHub settings, and local development setup (IntelliJ,
       # Nix, direnv). Not .gitattributes, which changes the checkout's line endings.
