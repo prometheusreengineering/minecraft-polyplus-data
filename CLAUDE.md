@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Recorder, publishing filter and replay for the Prometheus PolyPlus patch (`prometheusreengineering/minecraft-polyplus`).
+Recorder, publishing filter and replay for the Prometheus PolyPlus patch (`prometheusreengineering/polyplus`).
 Read `README.md` and `CONTRIBUTING.md` first. Every patch's data repository follows the same model
 ([.github](https://github.com/prometheusreengineering/.github)'s GUIDELINES.md, "Recorded sessions"); the shared steps
 are its `recording.py`: change them there.
@@ -16,5 +16,5 @@ are its `recording.py`: change them there.
     enough: `PolyPlusClient.refresh`, which PolyPlus's settings run as it starts, forgets it.
   - The websocket opens with `GetActiveCosmetics` for the player alone, which is how `Sanitizer` knows whose session it is.
 - **Recording format:** `RecordingWriter`. `Bodies`, `Recording`, `RecordingWriter`, `RecordHandler` and `Upstream` match
-  minecraft-dawn-data's: a fix in one belongs in both.
+  dawn-data's: a fix in one belongs in both.
 - **Code style:** Java 25; match the surrounding code; sparse comments that explain why. Conventional Commits.

@@ -1,10 +1,10 @@
-# minecraft-polyplus-data
+# polyplus-data
 
-Data for [Prometheus' PolyPlus patch](https://github.com/prometheusreengineering/minecraft-polyplus), kept up to
+Data for [Prometheus' PolyPlus patch](https://github.com/prometheusreengineering/polyplus), kept up to
 date by a job that runs several times a day.
 
-[![Record](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-polyplus-data/record.yml?branch=main&style=for-the-badge&label=Record)](https://github.com/prometheusreengineering/minecraft-polyplus-data/actions/workflows/record.yml)
-[![Build](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-polyplus-data/build.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/prometheusreengineering/minecraft-polyplus-data/actions/workflows/build.yml)
+[![Record](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/polyplus-data/record.yml?branch=main&style=for-the-badge&label=Record)](https://github.com/prometheusreengineering/polyplus-data/actions/workflows/record.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/polyplus-data/build.yml?branch=main&style=for-the-badge&label=Build)](https://github.com/prometheusreengineering/polyplus-data/actions/workflows/build.yml)
 [![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
 
 - **[`cosmetics.json`](cosmetics.json)**: every cosmetic PolyPlus's catalog has ever listed, as PolyPlus describes it.

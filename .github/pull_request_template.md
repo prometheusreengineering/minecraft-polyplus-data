@@ -16,5 +16,5 @@ replayed one. Recording with the account only runs in CI after the merge. -->
       it is still removed.
 - [ ] `Sanitizer` is still an allowlist.
 - [ ] No raw recording, token or account data is committed.
-- [ ] I followed the [AI policy](https://github.com/prometheusreengineering/minecraft-polyplus-data/blob/main/CONTRIBUTING.md#ai): I wrote or understand every line, and I'm the one discussing
+- [ ] I followed the [AI policy](https://github.com/prometheusreengineering/polyplus-data/blob/main/CONTRIBUTING.md#ai): I wrote or understand every line, and I'm the one discussing
       this PR.
