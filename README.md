@@ -28,7 +28,8 @@ date by a job that runs several times a day.
    (no Prometheus patch), signed in with the test account. `polyplus.apiUrl`, PolyPlus's own override, points it at the
    recorder.
 4. `polyplus-replay sanitize` cuts the recording down to what can be published, and refuses one that still holds the
-   account's id or a token, or that the replay couldn't use.
+   account's id or a token, or that the replay couldn't use. Then a second game records it again: when Mojang limits the
+   account's sign-ins, PolyPlus gets in too late to ask for the player's cosmetics.
 5. The recording, `polyplus-replay.jar` and `manifest.json` replace the single commit on `snapshot`.
 6. New and changed catalog entries go into `cosmetics.json` on main.
 
