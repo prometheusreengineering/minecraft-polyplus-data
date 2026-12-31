@@ -11,7 +11,9 @@ name: Record
 
 on:
   schedule:
-    - cron: "11 */6 * * *"
+    # Each data repository has its own minute, 12 apart (labyclient 5, lunar 17, essential 29, dawn 41, polyplus 53):
+    # they share the account, and Mojang limits how often it can join.
+    - cron: "53 */6 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -70,10 +72,38 @@ jobs:
         with:
           profile: verity-record.json
           report-dir: record-report
+          # The games' logs name the account, and anyone can download this repository's artifacts.
+          upload-report: "false"
       - name: Stop the recorder
         if: always()
         run: python3 -I "$PROMETHEUS_CI/recording.py" finish record --unanswered record/unanswered.txt
+      # PolyPlus asks for the player's cosmetics once, as it starts. When Mojang limits the account's sign-ins it only
+      # gets in a minute later, and never asks again: a second game does.
       - name: Sanitize
+        id: sanitize
+        continue-on-error: true
+        run: java -jar target/polyplus-replay.jar sanitize
+      - name: Start the recorder again
+        if: steps.sanitize.outcome == 'failure'
+        run: |
+          echo "::warning::The recording can't be replayed, so another game records it again."
+          sleep 90 # past the limit
+          python3 -I "$PROMETHEUS_CI/recording.py" start record --jar polyplus-replay.jar --ready 47900 -- \
+            record --out recording.jsonl
+      - name: Record again
+        if: steps.sanitize.outcome == 'failure'
+        uses: prometheusreengineering/verity@v2
+        env:
+          VERITY_MSA_REFRESH_TOKEN: ${{ secrets.VERITY_MSA_REFRESH_TOKEN }}
+        with:
+          profile: verity-record.json
+          report-dir: record-report
+          upload-report: "false"
+      - name: Stop the recorder again
+        if: always() && steps.sanitize.outcome == 'failure'
+        run: python3 -I "$PROMETHEUS_CI/recording.py" finish record --unanswered record/unanswered.txt
+      - name: Sanitize again
+        if: steps.sanitize.outcome == 'failure'
         run: java -jar target/polyplus-replay.jar sanitize
       - name: Publish the snapshot
         env:
